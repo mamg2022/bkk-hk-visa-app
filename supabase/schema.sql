@@ -51,28 +51,49 @@ alter table requests enable row level security;
 alter table settings enable row level security;
 
 -- လူတိုင်းဖတ်လို့ရ
+drop policy if exists "read services" on services;
 create policy "read services" on services for select to anon, authenticated using (true);
+drop policy if exists "read fields" on form_fields;
 create policy "read fields" on form_fields for select to anon, authenticated using (true);
+drop policy if exists "read settings" on settings;
 create policy "read settings" on settings for select to anon, authenticated using (true);
 
 -- Admin (login ဝင်ထားသူ) သာ ပြင်လို့ရ
+drop policy if exists "admin services" on services;
 create policy "admin services" on services for all to authenticated using (true) with check (true);
+drop policy if exists "admin fields" on form_fields;
 create policy "admin fields" on form_fields for all to authenticated using (true) with check (true);
+drop policy if exists "admin settings" on settings;
 create policy "admin settings" on settings for all to authenticated using (true) with check (true);
 
 -- Customer က တောင်းဆိုမှုပို့လို့ရ၊ ပြန်မဖတ်နိုင် / Admin သာ ဖတ်ရ၊ ပြင်ရ
+drop policy if exists "send request" on requests;
 create policy "send request" on requests for insert to anon, authenticated with check (status = 'new');
+drop policy if exists "admin read requests" on requests;
 create policy "admin read requests" on requests for select to authenticated using (true);
+drop policy if exists "admin update requests" on requests;
 create policy "admin update requests" on requests for update to authenticated using (true) with check (true);
+drop policy if exists "admin delete requests" on requests;
 create policy "admin delete requests" on requests for delete to authenticated using (true);
 
 -- Passport / ကတ် ဓာတ်ပုံများ သိမ်းမယ့် private bucket
 insert into storage.buckets (id, name, public) values ('uploads', 'uploads', false)
 on conflict (id) do nothing;
 
+drop policy if exists "upload files" on storage.objects;
 create policy "upload files" on storage.objects for insert to anon, authenticated with check (bucket_id = 'uploads');
+drop policy if exists "admin read files" on storage.objects;
 create policy "admin read files" on storage.objects for select to authenticated using (bucket_id = 'uploads');
+drop policy if exists "admin delete files" on storage.objects;
 create policy "admin delete files" on storage.objects for delete to authenticated using (bucket_id = 'uploads');
+
+
+-- Data API အသုံးပြုခွင့် (project အသစ်များတွင် ဤ grant မပါရင် "permission denied" ပေါ်နိုင်)
+grant usage on schema public to anon, authenticated;
+grant select on public.services, public.form_fields, public.settings to anon, authenticated;
+grant insert, update, delete on public.services, public.form_fields, public.settings to authenticated;
+grant insert on public.requests to anon;
+grant select, insert, update, delete on public.requests to authenticated;
 
 -- ===== စတင်ဒေတာ =====
 insert into settings (key, value) values ('site', '{
@@ -83,7 +104,8 @@ insert into settings (key, value) values ('site', '{
   "notice": ""
 }') on conflict (key) do nothing;
 
-insert into services (title, sort) values
+insert into services (title, sort)
+select * from (values
   ('ထိုင်းနိုင်ငံ VISA အမျိုးမျိုး ပြုလုပ်ပေးခြင်း', 10),
   ('90 DAYS ပြုလုပ်ပေးခြင်း', 20),
   ('PASSPORT CI / PV မှ PJ ပြောင်းပေးခြင်း', 30),
@@ -92,11 +114,14 @@ insert into services (title, sort) values
   ('ကား / ဆိုင်ကယ် ထိုင်းယာဥ်မောင်းလိုင်စင် ပြုလုပ်ပေးခြင်း', 60),
   ('မြန်မာနိုင်ငံ မှ ထိုင်းနိုင်ငံသို့ လာရောက်အလုပ်လုပ်ကိုင်ခြင်းသူများအတွက် လေယာဉ်/ကား များစီစဉ်ပေးခြင်း', 70),
   ('ထိုင်းနိုင်ငံ ပြည်တွင်းနှင့် ပြည်ပ ကားဝန်ဆောင်မှုများ', 80),
-  ('လူသစ်၊ဘတ်သစ် စာရင်းပြုလုပ်ပေးခြင်း', 90);
+  ('လူသစ်၊ဘတ်သစ် စာရင်းပြုလုပ်ပေးခြင်း', 90)
+) as v(title, sort)
+where not exists (select 1 from services);
 
 insert into form_fields (key, label, type, required, sort) values
   ('name', 'အမည်', 'text', true, 10),
   ('phone', 'ဖုန်းနံပါတ်', 'tel', true, 20),
   ('address', 'နေရပ်လိပ်စာ', 'textarea', false, 30),
   ('id_card', 'ကတ် / Passport ဓာတ်ပုံ', 'image', false, 40),
-  ('documents', 'တင်ပြရမည့် စာရွက်စာတမ်းများ', 'file', false, 50);
+  ('documents', 'တင်ပြရမည့် စာရွက်စာတမ်းများ', 'file', false, 50)
+on conflict (key) do nothing;

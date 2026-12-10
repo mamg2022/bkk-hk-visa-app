@@ -4,6 +4,7 @@ import Requests from './Requests'
 import Services from './Services'
 import Fields from './Fields'
 import Settings from './Settings'
+import MfaGate from './MfaGate'
 
 const TABS = [
   ['requests', 'တောင်းဆိုမှုများ'],
@@ -23,7 +24,11 @@ export default function Admin() {
 
   if (session === undefined) return <div className="admin"><p className="pad">ခဏစောင့်ပါ…</p></div>
   if (!session) return <Login />
-  return <Panel email={session.user.email} />
+  return (
+    <MfaGate key={session.user.id}>
+      <Panel email={session.user.email} />
+    </MfaGate>
+  )
 }
 
 function Login() {

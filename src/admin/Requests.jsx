@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
+import PushCard from './PushCard'
 
 const STATUS = {
   new: 'အသစ်',
@@ -24,11 +25,21 @@ export default function Requests() {
   }
   useEffect(() => { load() }, [])
 
+  // တောင်းဆိုမှုအသစ်ဝင်ရင် / အခြေအနေပြောင်းရင် စာရင်းကို ချက်ချင်း refresh
+  useEffect(() => {
+    const ch = supabase
+      .channel('requests-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => load())
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [])
+
   const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter)
   const count = (s) => rows.filter((r) => r.status === s).length
 
   return (
     <div>
+      <PushCard />
       <div className="filters">
         <button className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>အားလုံး ({rows.length})</button>
         {Object.entries(STATUS).map(([k, v]) => (

@@ -153,3 +153,9 @@ summary { cursor: pointer; color: #5b4510; }
 .admin .chip { background: #efe9db; padding: 6px 12px; border-radius: 6px; text-decoration: none; }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* MFA + push */
+.qr { display: block; margin: 10px auto; background: #fff; padding: 8px; border-radius: 8px; }
+.secret { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: #f3f0e8; padding: 6px 8px; border-radius: 6px; }
+.push { background: #fbf6e6; border-color: #e3d19a; }
+.admin .fld input[inputmode=numeric] { font-size: 22px; letter-spacing: .3em; text-align: center; }
