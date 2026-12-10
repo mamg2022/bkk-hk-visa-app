@@ -159,3 +159,15 @@ summary { cursor: pointer; color: #5b4510; }
 .secret { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: #f3f0e8; padding: 6px 8px; border-radius: 6px; }
 .push { background: #fbf6e6; border-color: #e3d19a; }
 .admin .fld input[inputmode=numeric] { font-size: 22px; letter-spacing: .3em; text-align: center; }
+
+/* Login / MFA screen layout */
+body:has(.admin) { background: #f3f0e8; }
+.gate { padding: 9vh 16px 32px; }
+.gate .login { margin: 0 auto; max-width: 420px; width: 100%; padding: 22px 20px; box-shadow: 0 6px 24px rgba(40,30,10,.08); }
+.gate .login h1 { font-size: 22px; margin-bottom: 4px; }
+.gate .login > form > p.muted, .gate .login p.muted { margin: 0 0 14px; }
+.btn.wide { display: block; width: 100%; }
+.gate .btn.ghost.wide { margin-top: 10px; }
+.admin .fld input.code { font-size: 28px; letter-spacing: .5em; text-indent: .5em; text-align: center; min-height: 58px; font-variant-numeric: tabular-nums; }
+.admin .fld input.code::placeholder { letter-spacing: .3em; color: #cfc6b0; }
+.admin .btn:disabled { opacity: .5; }
