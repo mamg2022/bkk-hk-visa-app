@@ -46,7 +46,7 @@ function Login() {
   }
 
   return (
-    <div className="admin">
+    <div className="admin gate">
       <form className="card login" onSubmit={submit}>
         <h1>Admin ဝင်ရန်</h1>
         <label className="fld"><span>အီးမေးလ်</span>
@@ -56,7 +56,7 @@ function Login() {
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
         </label>
         {err && <p className="error">{err}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'ဝင်နေသည်…' : 'ဝင်မည်'}</button>
+        <button className="btn wide" disabled={busy}>{busy ? 'ဝင်နေသည်…' : 'ဝင်မည်'}</button>
         <a className="back" href="#/">ဝဘ်ဆိုက်သို့ ပြန်သွားရန်</a>
       </form>
     </div>

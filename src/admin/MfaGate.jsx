@@ -16,10 +16,10 @@ export default function MfaGate({ children }) {
   if (mode === 'loading') return <div className="admin"><p className="pad">ခဏစောင့်ပါ…</p></div>
   if (mode === 'ok') return children
   return (
-    <div className="admin">
+    <div className="admin gate">
       <div className="card login">
         {mode === 'verify' ? <Verify onDone={check} /> : <Enroll onDone={check} />}
-        <button className="btn small ghost" style={{ marginTop: 12 }} onClick={() => supabase.auth.signOut()}>
+        <button type="button" className="btn ghost wide" onClick={() => supabase.auth.signOut()}>
           ထွက်မည်
         </button>
       </div>
@@ -32,15 +32,20 @@ function Verify({ onDone }) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function submit(e) {
-    e.preventDefault()
+  async function verify(c) {
     setBusy(true); setErr('')
     const { data: f } = await supabase.auth.mfa.listFactors()
     const factor = f?.totp?.[0]
     if (!factor) { setErr('Authenticator မတွေ့ပါ'); setBusy(false); return }
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.trim() })
-    if (error) { setErr('ကုဒ်မမှန်ပါ။ ထပ်ကြိုးစားပါ။'); setBusy(false); return }
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: c })
+    if (error) { setErr('ကုဒ်မမှန်ပါ။ ထပ်ကြိုးစားပါ။'); setCode(''); setBusy(false); return }
     onDone()
+  }
+  const submit = (e) => { e.preventDefault(); if (code.length === 6 && !busy) verify(code) }
+  const change = (v) => {
+    const c = v.replace(/\D/g, '').slice(0, 6)
+    setCode(c)
+    if (c.length === 6 && !busy) verify(c) // ၆ လုံးပြည့်တာနဲ့ ကိုယ်တိုင်စစ်
   }
 
   return (
@@ -48,10 +53,10 @@ function Verify({ onDone }) {
       <h1>ကုဒ်အတည်ပြုရန်</h1>
       <p className="muted">Authenticator app ထဲက ၆ လုံးကုဒ်ကို ထည့်ပါ</p>
       <label className="fld">
-        <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus required />
+        <input className="code" value={code} onChange={(e) => change(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" maxLength={6} autoFocus required />
       </label>
       {err && <p className="error">{err}</p>}
-      <button className="btn" disabled={busy || code.length < 6}>{busy ? 'စစ်နေသည်…' : 'အတည်ပြုမည်'}</button>
+      <button className="btn wide" disabled={busy || code.length < 6}>{busy ? 'စစ်နေသည်…' : 'အတည်ပြုမည်'}</button>
     </form>
   )
 }
@@ -96,10 +101,10 @@ function Enroll({ onDone }) {
           <p className="muted small">Scan မရရင် ဒီကုဒ်ကို ကိုယ်တိုင်ထည့်ပါ</p>
           <p className="secret">{info.secret}</p>
           <label className="fld"><span>App ထဲမှာပေါ်တဲ့ ၆ လုံးကုဒ်</span>
-            <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required />
+            <input className="code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" maxLength={6} required />
           </label>
           {err && <p className="error">{err}</p>}
-          <button className="btn" disabled={busy || code.length < 6}>{busy ? 'စစ်နေသည်…' : 'အတည်ပြုပြီး ဖွင့်မည်'}</button>
+          <button className="btn wide" disabled={busy || code.length < 6}>{busy ? 'စစ်နေသည်…' : 'အတည်ပြုပြီး ဖွင့်မည်'}</button>
         </>
       )}
     </form>
